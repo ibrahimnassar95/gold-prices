@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أسعار الذهب</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#0e0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الذهب">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#0e0e10;--card:#18181b;--line:#2a2a2f;--gold:#e6b93f;--gold2:#f7d774;--txt:#f4f1ea;--mut:#9a9aa3;--up:#4cc38a;--dn:#ef6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 28px);max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:22px;margin:0;color:var(--gold2)}
+#refresh{background:var(--card);border:1px solid var(--line);color:var(--gold);border-radius:12px;padding:9px 14px;font-size:14px;font-family:inherit}
+#refresh:active{background:var(--line)}
+.status{font-size:12px;color:var(--mut);margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut)}.dot.live{background:var(--up)}.dot.off{background:var(--dn)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;background:none;border:0;color:var(--mut);padding:10px 0;border-radius:11px;font-size:15px;font-family:inherit}
+.seg button.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#201800;font-weight:700}
+.hero{background:linear-gradient(160deg,#25200f,#17150f);border:1px solid #4a3d16;border-radius:18px;padding:16px;margin-bottom:14px}
+.hero small{color:var(--mut);font-size:13px}
+.hero .big{font-size:34px;font-weight:800;color:var(--gold2);margin:4px 0;font-variant-numeric:tabular-nums}
+.hero .big span{font-size:15px;color:var(--mut);font-weight:400;margin-inline-start:6px}
+.chg{font-size:13px}.up{color:var(--up)}.dn{color:var(--dn)}
+h2{font-size:15px;color:var(--gold);margin:20px 4px 8px;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .n{font-size:15px}.row .n i{display:block;font-style:normal;font-size:11.5px;color:var(--mut);margin-top:2px}
+.row .v{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;text-align:left;white-space:nowrap}
+.row .v u{text-decoration:none;font-size:12px;color:var(--mut);font-weight:400;margin-inline-start:4px}
+.fx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fx .c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.fx .c b{display:block;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:400}
+.fx .c div{font-size:16px;font-weight:700;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:11.5px;color:var(--mut);line-height:1.8;margin:18px 4px 0}
+.err{background:#2a1515;border:1px solid #5a2a2a;color:#ffb3b3;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px;display:none}
+#a2hs{display:none;background:var(--card);border:1px solid #4a3d16;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;line-height:1.8}
+#a2hs b{color:var(--gold2)}#a2hs button{float:left;background:none;border:0;color:var(--mut);font-size:20px;font-family:inherit}
+</style>
+</head>
+<body>
+<header><h1>أسعار الذهب</h1><button id="refresh" type="button">تحديث ↻</button></header>
+<div id="a2hs"><button type="button" id="a2x">×</button>لتثبيت التطبيق على الآيفون: اضغط زر المشاركة <b>⬆︎</b> أسفل سفاري، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>. بعدها يفتح مثل أي تطبيق بدون شريط المتصفح.</div>
+<div class="err" id="err"></div>
+<div class="status"><span class="dot" id="dot"></span><span id="stat">جاري التحميل…</span></div>
+<div class="seg" id="seg"><button data-c="SAR" class="on" type="button">ريال سعودي</button><button data-c="EGP" type="button">جنيه مصري</button><button data-c="USD" type="button">دولار</button></div>
+
+<div class="hero"><small>الأونصة (31.1 جرام) عيار 24</small><div class="big" id="oz">—</div><div class="chg" id="chg"></div></div>
+
+<h2>سعر الجرام</h2>
+<div class="card" id="grams"></div>
+<h2>الجنيه الذهب والعملات الذهبية <small style="color:var(--mut);font-weight:400">(عيار 21)</small></h2>
+<div class="card" id="coins"></div>
+<h2>السبائك <small style="color:var(--mut);font-weight:400">(عيار 24)</small></h2>
+<div class="card" id="bars"></div>
+<h2>أسعار العملات</h2>
+<div class="fx" id="fx"></div>
+<p class="note">الأسعار محسوبة من سعر الذهب العالمي (الأونصة بالدولار) وأسعار الصرف الرسمية، بدون مصنعية أو ضريبة أو هامش التاجر. أسعار الصاغة والسوق المحلي (خاصة في مصر) عادةً أعلى قليلاً من هذه الأرقام. الجنيه الذهب = 8 جرام عيار 21. للاسترشاد فقط وليست عرض بيع أو شراء.<br>المصادر: gold-api.com و open.er-api.com. الريال مربوط بالدولار (3.75).</p>
+<script>
+const G=31.1034768, $=id=>document.getElementById(id);
+let cur=(()=>{try{return localStorage.getItem('cur')||'SAR'}catch(e){return 'SAR'}})(), D=null;
+const SYM={SAR:'ر.س',EGP:'ج.م',USD:'$'};
+const nf=(x,d)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+async function j(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+function load(){try{return JSON.parse(localStorage.getItem('data'))}catch(e){return null}}
+async function refresh(){
+  $('refresh').disabled=true;
+  try{
+    const [g,f]=await Promise.all([j('https://api.gold-api.com/price/XAU'),j('https://open.er-api.com/v6/latest/USD')]);
+    const prev=D&&D.xau;
+    D={xau:g.price,gt:g.updatedAt,rates:{SAR:f.rates.SAR,EGP:f.rates.EGP,EUR:f.rates.EUR,GBP:f.rates.GBP,USD:1},ft:f.time_last_update_utc,fetched:Date.now(),base:(load()||{}).base||g.price};
+    try{localStorage.setItem('data',JSON.stringify(D))}catch(e){}
+    $('err').style.display='none';
+  }catch(e){
+    if(!D)D=load();
+    if(!D){$('err').textContent='تعذر تحميل الأسعار. تأكد من الاتصال بالإنترنت ثم اضغط تحديث.';$('err').style.display='block';$('stat').textContent='لا توجد بيانات';$('dot').className='dot off';$('refresh').disabled=false;return}
+    $('err').textContent='لا يوجد اتصال، يتم عرض آخر أسعار محفوظة.';$('err').style.display='block';
+  }
+  render();$('refresh').disabled=false;
+}
+function render(){
+  if(!D)return;
+  const r=D.rates[cur], p=D.xau*r, d=cur==='USD'?2:cur==='SAR'?2:0;
+  const gram=k=>p/G*k/24;
+  $('oz').innerHTML=nf(p,cur==='EGP'?0:2)+'<span>'+SYM[cur]+'</span>';
+  const base=D.dayOpen||null;
+  const row=(n,s,v,dd)=>`<div class="row"><div class="n">${n}${s?`<i>${s}</i>`:''}</div><div class="v">${nf(v,dd??d)}<u>${SYM[cur]}</u></div></div>`;
+  $('grams').innerHTML=[24,21,18].map(k=>row('عيار '+k,k==24?'ذهب خالص 99.9%':k==21?'الأكثر تداولاً في الخليج ومصر':'',gram(k))).join('')+row('عيار 14','',gram(14));
+  const g21=gram(21);
+  $('coins').innerHTML=row('جنيه ذهب','8 جرام',g21*8)+row('نصف جنيه','4 جرام',g21*4)+row('ربع جنيه','2 جرام',g21*2);
+  $('bars').innerHTML=[[1],[2.5],[5],[10],[20],[31.1035,'أونصة'],[50],[100],[1000,'كيلو']].map(([w,l])=>row((l?l+' - ':'')+(w==31.1035?'31.1':w>=1000?'1000':w)+' جرام','',gram(24)*w)).join('');
+  const fx=[['USD','دولار'],['EUR','يورو'],['GBP','جنيه إسترليني']];
+  $('fx').innerHTML=fx.map(([c,n])=>{const toUsd=1/D.rates[c];return `<div class="c"><b>${n} ← ريال</b><div>${nf(D.rates.SAR*toUsd,3)}</div></div><div class="c"><b>${n} ← جنيه مصري</b><div>${nf(D.rates.EGP*toUsd,2)}</div></div>`}).join('');
+  const t=new Date(D.fetched), off=!navigator.onLine;
+  $('stat').textContent='آخر تحديث '+t.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})+' • سعر الذهب: '+new Date(D.gt).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+  $('dot').className='dot '+(off?'off':'live');
+  if(D.base){const ch=(D.xau/D.base-1)*100;$('chg').innerHTML=Math.abs(ch)<0.005?'':`<span class="${ch>=0?'up':'dn'}">${ch>=0?'▲':'▼'} ${nf(Math.abs(ch),2)}%</span> <span style="color:var(--mut)">منذ أول فتح للتطبيق اليوم</span>`}
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.c===cur));
+}
+$('seg').onclick=e=>{const c=e.target.dataset&&e.target.dataset.c;if(!c)return;cur=c;try{localStorage.setItem('cur',c)}catch(e){}render()};
+$('refresh').onclick=refresh;
+// day baseline
+(()=>{const old=load(),today=new Date().toDateString();let b;try{b=JSON.parse(localStorage.getItem('base'))}catch(e){}
+ if(!b||b.day!==today){b=null}
+ window.__b=b})();
+const _r=refresh;
+async function first(){await refresh();let b=window.__b;if(!b&&D){b={day:new Date().toDateString(),p:D.xau};try{localStorage.setItem('base',JSON.stringify(b))}catch(e){}}if(b){D.base=b.p;render()}}
+first();
+setInterval(()=>{refresh().then(()=>{try{const b=JSON.parse(localStorage.getItem('base'));if(b&&b.day===new Date().toDateString()){D.base=b.p;render()}}catch(e){}})},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh().then(()=>{try{const b=JSON.parse(localStorage.getItem('base'));if(b&&b.day===new Date().toDateString()){D.base=b.p;render()}}catch(e){}})});
+addEventListener('online',refresh);addEventListener('offline',render);
+// install hint (iOS Safari, not yet installed)
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent), sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+try{if(ios&&!sa&&!localStorage.getItem('hint'))$('a2hs').style.display='block'}catch(e){}
+$('a2x').onclick=()=>{$('a2hs').style.display='none';try{localStorage.setItem('hint','1')}catch(e){}};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
